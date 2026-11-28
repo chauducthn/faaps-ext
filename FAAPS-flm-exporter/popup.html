@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FAAPS FLM Exporter</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icon.png" alt="FAAPS" class="logo" />
+      <div class="brand-text">
+        <div class="brand-row">
+          <h1>FAAPS FLM</h1>
+          <span class="ver">v2.1</span>
+        </div>
+        <p class="subtitle">Concurrent FLM Scraper &amp; Exporter</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="pageBanner" class="status-pill status-muted">Waiting</span>
+      <button id="btnClear" class="btn-ghost" title="Clear collected pool & cache">Clear pool</button>
+    </div>
+  </header>
+
+  <section id="discoverCard" class="card">
+    <div class="card-head">
+      <span class="card-title">Cohort Scrape</span>
+      <span id="elapsedBadge" class="pill-muted">Fast · 16×</span>
+    </div>
+
+    <div class="controls">
+      <div class="input-row">
+        <div class="range-group range-group-wide">
+          <label class="range-cell">
+            <span>From K</span>
+            <input id="cohortFrom" type="number" min="1" max="99" value="15" placeholder="15" />
+          </label>
+          <span class="range-sep">→</span>
+          <label class="range-cell">
+            <span>To K</span>
+            <input id="cohortTo" type="number" min="1" max="99" value="23" placeholder="23" />
+          </label>
+        </div>
+        <button id="btnAutoDiscover" class="btn-primary btn-grow">Auto-collect</button>
+      </div>
+    </div>
+
+    <div id="discoverProgressWrap" class="progress-wrap hidden">
+      <div class="progress-top">
+        <span id="discoverProgressLabel" class="progress-text">Working…</span>
+        <button id="btnStopDiscover" class="btn-danger-xs">Stop</button>
+      </div>
+      <div class="progress-bar"><div id="discoverProgressFill" class="progress-fill"></div></div>
+    </div>
+  </section>
+
+  <section id="actionCard" class="card hidden">
+    <div class="card-head">
+      <span id="actionTitle" class="card-title">Current Page</span>
+      <span id="actionMeta" class="badge"></span>
+    </div>
+
+    <div id="listControls" class="controls hidden">
+      <input id="filterInput" type="text" placeholder="Filter by code, major, cohort (e.g. SE, K19)…" />
+      <div class="action-row">
+        <select id="limitSelect" aria-label="Max curriculums">
+          <option value="0">All matched</option>
+          <option value="25">First 25</option>
+          <option value="10">First 10</option>
+          <option value="5">First 5</option>
+        </select>
+        <button id="btnCaptureList" class="btn-outline">List only</button>
+        <button id="btnFetchCurriculums" class="btn-primary">Fetch details</button>
+      </div>
+    </div>
+
+    <div id="curriculumControls" class="controls hidden">
+      <p class="hint">Courses &amp; terms from this page are already captured in pool.</p>
+    </div>
+
+    <div id="progressWrap" class="progress-wrap hidden">
+      <div class="progress-top">
+        <span id="progressLabel" class="progress-text">Working…</span>
+        <button id="btnStop" class="btn-danger-xs">Stop</button>
+      </div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+  </section>
+
+  <section class="card pool-card">
+    <div class="stats-strip">
+      <div class="stat"><strong id="statMajors">0</strong><span>Majors</span></div>
+      <div class="stat"><strong id="statCohorts">0</strong><span>Cohorts</span></div>
+      <div class="stat"><strong id="statCourses">0</strong><span>Courses</span></div>
+      <div class="stat"><strong id="statLinks">0</strong><span>Links</span></div>
+      <div class="stat"><strong id="statCombos">0</strong><span>Combos</span></div>
+      <div class="stat"><strong id="statElectives">0</strong><span>Electives</span></div>
+    </div>
+    <div id="enrichBar" class="enrich-strip hidden">
+      <span id="enrichMeta" class="enrich-text">0 pending Syllabus enrichment</span>
+      <button id="btnEnrichSyllabuses" class="btn-soft">Enrich all</button>
+    </div>
+  </section>
+
+  <section class="card export-card">
+    <div class="card-head">
+      <span class="card-title">Export for FAAPS</span>
+      <span class="hint-inline">2 ready-to-import Excel files</span>
+    </div>
+    <div id="exportList" class="export-list"></div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

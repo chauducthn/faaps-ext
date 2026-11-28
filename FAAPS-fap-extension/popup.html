@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAAPS FAP Exporter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <span class="badge">FAAPS</span>
+      <div>
+        <h1>FAP Transcript Exporter</h1>
+        <p id="curriculum" class="sub">Scanning active tab…</p>
+      </div>
+    </header>
+
+    <main id="content" class="content">
+      <div id="empty" class="empty hidden">
+        Open your <strong>FAP Grade Report / Transcript</strong> page first (or a saved FAP HTML file), then click this extension again.
+      </div>
+
+      <div id="panel" class="hidden">
+        <div class="stats">
+          <div class="stat accent"><span id="stat-total">0</span><small>Ready</small></div>
+          <div class="stat"><span id="stat-passed">0</span><small>Passed</small></div>
+          <div class="stat"><span id="stat-progress">0</span><small>In progress</small></div>
+          <div class="stat"><span id="stat-skipped">0</span><small>Not started</small></div>
+        </div>
+
+        <div class="options">
+          <label><input type="checkbox" id="opt-progress" checked /> Include In-Progress courses</label>
+          <label><input type="checkbox" id="opt-exempt" checked /> Include Exempted courses</label>
+          <label><input type="checkbox" id="opt-extra" checked /> Include Preparatory / Extra table</label>
+        </div>
+
+        <div class="actions">
+          <button id="btn-xlsx" type="button" class="btn primary">Export FAAPS Excel (.xlsx)</button>
+          <button id="btn-csv" type="button" class="btn secondary">Export CSV</button>
+        </div>
+        <p id="status" class="status"></p>
+      </div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

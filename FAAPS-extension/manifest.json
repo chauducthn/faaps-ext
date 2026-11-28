@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "FAAPS FLM Exporter",
+  "version": "1.0.0",
+  "description": "Export standardized Curriculum and Syllabus/Course CSV files from FPT FLM for FAAPS import.",
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "host_permissions": ["https://flm.fpt.edu.vn/*"],
+  "action": {
+    "default_title": "FAAPS FLM Exporter",
+    "default_popup": "src/popup/popup.html"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "FAAPS · FAP Transcript Exporter",
+  "version": "1.0.0",
+  "description": "Export FPT University FAP Grade Report / Transcript directly to FAAPS-compatible Excel (.xlsx) or CSV.",
+  "permissions": ["activeTab"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Export FAP Transcript for FAAPS"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://fap.fpt.edu.vn/*",
+        "http://fap.fpt.edu.vn/*",
+        "file:///*"
+      ],
+      "js": ["xlsxBuilder.js", "parser.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
