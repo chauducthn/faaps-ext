@@ -152,16 +152,45 @@
     return 'CORE';
   }
 
+  /** A real course code in a prerequisite cell: letters, three digits, optional delivery suffix (SWE201c, IoT102t). */
+  const PREREQ_CODE_RE = /(?<![\p{L}\p{N}])(\p{L}{2,4}\d{3}\p{L}{0,2})(?![\p{L}\p{N}])/gu;
+  const PREREQ_NONE_RE = /^(none|n\/?a|no|nil|-+|—|0|không|khong|không có|khong co)\.?$/iu;
+  /** Separators between required groups, and between alternatives inside one group. */
+  const PREREQ_AND_RE = /[,;\n\r+&]|(?<![\p{L}\p{N}])(?:and|và)(?![\p{L}\p{N}])/iu;
+  const PREREQ_OR_RE = /\/|\||(?<![\p{L}\p{N}])(?:or|hoặc|hoac)(?![\p{L}\p{N}])/iu;
+
+  /**
+   * FLM prerequisite text -> FAAPS cell: "PRO192 or PRF192, MAE101".
+   * Only real course codes are kept (a sentence such as "Sinh viên đạt ... tín chỉ" is dropped), and "or"
+   * alternatives stay "or": FAAPS reads commas as "all required" and "or" as "any one of".
+   */
   function normalizePrerequisites(raw) {
     const s = (raw || '').trim();
-    if (!s || /^none$/i.test(s) || s === '-') return '';
-    // Keep course codes in order; strip operators like AND/OR/parentheses for FAAPS flat column
-    const cleaned = s.replace(/[()]/g, ' ');
-    const tokens = cleaned
-      .split(/[,;/\s]+/)
-      .map((t) => t.trim())
-      .filter((t) => t && !/^(and|or|&|\||with|or\/and)$/i.test(t) && COURSE_CODE_RE.test(t));
-    return Array.from(new Set(tokens)).join(', ');
+    if (!s || PREREQ_NONE_RE.test(s)) return '';
+    // Bracketed notes without a code are course names; they may contain "and" / "or" of their own.
+    const text = s.replace(/\(([^()]*)\)/g, (m, inner) => (new RegExp(PREREQ_CODE_RE.source, 'u').test(inner) ? ` ${inner} ` : ' '));
+    const groups = [];
+    const seen = new Set();
+    for (const part of text.split(new RegExp(PREREQ_AND_RE.source, 'giu'))) {
+      if (!part) continue;
+      const alternatives = part.split(new RegExp(PREREQ_OR_RE.source, 'giu'));
+      const codesOf = (t) => Array.from((t || '').matchAll(new RegExp(PREREQ_CODE_RE.source, 'gu')), (m) => m[1]);
+      if (alternatives.length > 1) {
+        const group = Array.from(new Set(alternatives.flatMap(codesOf)));
+        if (group.length && !seen.has(group.join('|'))) {
+          seen.add(group.join('|'));
+          groups.push(group.join(' or '));
+        }
+      } else {
+        for (const code of codesOf(part)) {
+          if (!seen.has(code)) {
+            seen.add(code);
+            groups.push(code);
+          }
+        }
+      }
+    }
+    return groups.join(', ');
   }
 
   function normalizeCredits(raw) {
@@ -702,5 +731,6 @@
     parseSyllabusesAllDoc,
     parseSyllabusesDoc,
     parseSyllabusDetailsDoc,
+    normalizePrerequisites,
   };
 })(globalThis);

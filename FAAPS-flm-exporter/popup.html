@@ -112,6 +112,8 @@
   </section>
 
   <div id="toast" class="toast hidden"></div>
+  <!-- Same parser as the content script: the popup re-reads prerequisite text when it exports. -->
+  <script src="parser.js"></script>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

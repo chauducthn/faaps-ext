@@ -601,13 +601,19 @@ function buildExportSpecs() {
     }
   }
 
+  // Prerequisites are rebuilt from the FLM text with the current rules, so a pool collected by an older
+  // version still exports codes only, with "or" kept ("PRO192 or PRF192, MAE101").
+  const prerequisitesOf = (c) => {
+    const normalize = globalThis.FAAPS_FLM_PARSER?.normalizePrerequisites;
+    return c.rawPrerequisites && normalize ? normalize(c.rawPrerequisites) : c.prerequisites || '';
+  };
   const coursesSheetRows = () => [
     [
       'Course code', 'Course name', 'Credits', 'Category', 'Status', 'Material link', 'Prerequisites',
       'Knowledge block', 'Description', 'Objectives', 'Learning outcomes', 'Grading structure',
     ],
     ...courses.map((c) => [
-      c.code, c.name, c.credits, c.category, c.status, c.materialLink || '', c.prerequisites || '',
+      c.code, c.name, c.credits, c.category, c.status, c.materialLink || '', prerequisitesOf(c),
       c.knowledgeBlock || blockByCode.get(c.code.toUpperCase()) || '',
       c.description || '', formatObjectives(c), formatClos(c), formatGrading(c),
     ]),
@@ -636,11 +642,24 @@ function buildExportSpecs() {
   const hasCurriculum = links.length > 0;
   const structureCount = (hasCurriculum ? links.length : cohorts.length) + Math.max(0, comboRows.length - 1) + Math.max(0, electiveRows.length - 1);
 
+  // Courses never opened on their SyllabusDetails page only carry the curriculum table's prerequisite column,
+  // which FLM often leaves empty (combo and elective courses such as DCD301 in particular).
+  const notEnriched = Object.values(pool.courses).filter(
+    (c) => !c.enriched && !c.isGroupPlaceholder && (c.directSyllabusUrl || c.syllabusListUrl),
+  ).length;
+
   return [
     {
       id: 'courses',
       title: '1. Courses (.xlsx)',
-      subtitle: courses.length > 0 ? `${courses.length.toLocaleString()} courses` : 'No courses yet',
+      subtitle: courses.length > 0
+        ? `${courses.length.toLocaleString()} courses${notEnriched > 0 ? ` · ${notEnriched.toLocaleString()} not enriched` : ''}`
+        : 'No courses yet',
+      warning: notEnriched > 0
+        ? `${notEnriched.toLocaleString()} course(s) were not enriched from Syllabus, so their prerequisites `
+          + 'may be missing (FLM leaves many empty on the curriculum page). Run "Enrich courses from Syllabus", '
+          + 'then export again.'
+        : '',
       count: courses.length,
       ready: courses.length > 0,
       missing: 'Run Auto-collect first',
@@ -693,6 +712,7 @@ function renderPoolAndExports() {
     btn.addEventListener('click', () => {
       triggerDownload(spec.exportFn(), spec.filename);
       showToast(`Exported ${spec.filename}`);
+      if (spec.warning) setBanner(spec.warning, 'warn');
     });
     grid.append(btn);
   }
